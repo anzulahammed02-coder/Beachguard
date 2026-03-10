@@ -1,0 +1,441 @@
+{% extends "base.html" %}
+{% block title %}Report Beach Waste — BeachGuard{% endblock %}
+
+{% block extra_head %}
+<style>
+.report-page {
+  padding: 60px 0 80px;
+  background: linear-gradient(160deg, var(--green-pale) 0%, var(--sand) 60%);
+  min-height: calc(100vh - 108px);
+}
+
+/* Page header band */
+.page-header-band {
+  background: linear-gradient(110deg, var(--green-dark) 0%, var(--green-mid) 100%);
+  color: #fff;
+  padding: 50px 0 45px;
+  margin-top: -60px;
+  position: relative;
+  overflow: hidden;
+}
+.page-header-band::before {
+  content: '';
+  position: absolute;
+  right: -60px; top: -60px;
+  width: 350px; height: 350px;
+  border-radius: 50%;
+  background: rgba(76,175,80,0.15);
+  pointer-events: none;
+}
+.page-header-band::after {
+  content: '📋';
+  position: absolute;
+  right: 5%; top: 50%;
+  transform: translateY(-50%);
+  font-size: 6rem;
+  opacity: 0.08;
+}
+.page-header-band h1 {
+  font-size: 2.8rem; font-weight: 800;
+  margin-bottom: 0.4rem;
+}
+.breadcrumb-item { color: rgba(255,255,255,0.6); font-size: 0.82rem; }
+.breadcrumb-item a { color: var(--green-bright); text-decoration: none; }
+.breadcrumb-item.active { color: rgba(255,255,255,0.9); }
+.breadcrumb-item + .breadcrumb-item::before { color: rgba(255,255,255,0.3); }
+
+/* Form Card */
+.form-card {
+  background: #fff;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.1);
+  border: 1.5px solid var(--sand-dark);
+}
+.form-card-header {
+  background: linear-gradient(110deg, var(--green-dark), var(--green-mid));
+  color: #fff;
+  padding: 1.75rem 2rem;
+  display: flex; align-items: center; gap: 1rem;
+}
+.form-card-header-icon {
+  width: 50px; height: 50px;
+  background: rgba(255,255,255,0.15);
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.6rem;
+}
+.form-card-header h5 {
+  font-size: 1.4rem; font-weight: 800; margin: 0 0 0.1rem;
+}
+.form-card-header p {
+  font-size: 0.82rem; opacity: 0.75; margin: 0;
+}
+.form-card-body { padding: 2rem 2rem 2.25rem; }
+
+.form-section-label {
+  display: flex; align-items: center; gap: 0.75rem;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 1rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 1.5px;
+  color: var(--green-dark);
+  padding-bottom: 0.6rem;
+  border-bottom: 2px solid var(--green-pale);
+  margin-bottom: 1.25rem;
+}
+.form-section-label i {
+  width: 30px; height: 30px;
+  background: var(--green-pale);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1rem;
+}
+
+.form-label {
+  font-weight: 700; font-size: 0.82rem;
+  text-transform: uppercase; letter-spacing: 0.5px;
+  color: #444; margin-bottom: 0.35rem;
+}
+.form-control, .form-select {
+  border: 1.5px solid #dce6d0;
+  border-radius: 10px;
+  padding: 0.65rem 1rem;
+  font-size: 0.95rem;
+  transition: border-color .2s, box-shadow .2s;
+  background: #fafcf8;
+}
+.form-control:focus, .form-select:focus {
+  border-color: var(--green-bright);
+  box-shadow: 0 0 0 3px rgba(76,175,80,0.14);
+  background: #fff;
+}
+
+/* Upload zone */
+.upload-zone {
+  border: 2.5px dashed #b5d6b2;
+  border-radius: 14px;
+  padding: 2rem 1rem;
+  text-align: center;
+  background: #f4fbf4;
+  cursor: pointer;
+  transition: all .25s;
+}
+.upload-zone:hover, .upload-zone.dragover {
+  border-color: var(--green-bright);
+  background: var(--green-pale);
+}
+.upload-zone-icon {
+  width: 56px; height: 56px;
+  background: var(--green-pale);
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.6rem;
+  margin: 0 auto 0.75rem;
+}
+
+#img-preview-wrap { display: none; position: relative; margin-top: 0.75rem; }
+#img-preview {
+  width: 100%; max-height: 230px; object-fit: cover;
+  border-radius: 12px; border: 2px solid var(--green-light);
+}
+#img-remove {
+  position: absolute; top: 8px; right: 8px;
+  width: 28px; height: 28px; border-radius: 50%;
+  background: #fff; border: none; cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  display: flex; align-items: center; justify-content: center;
+  color: #e53935; font-size: 1rem;
+  transition: background .2s;
+}
+#img-remove:hover { background: #fde8e8; }
+
+/* Location box */
+.location-box {
+  background: #f0f8f0;
+  border-radius: 14px;
+  padding: 1.25rem 1.5rem;
+  border: 1.5px solid #b5d6b2;
+}
+
+/* Submit btn */
+.btn-submit-report {
+  background: linear-gradient(110deg, var(--green-bright), var(--green-dark));
+  color: #fff; border: none;
+  padding: 1rem 0;
+  border-radius: 50px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 1.2rem; font-weight: 800;
+  width: 100%;
+  letter-spacing: 0.5px;
+  transition: all .3s;
+  box-shadow: 0 5px 18px rgba(76,175,80,0.4);
+}
+.btn-submit-report:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 28px rgba(76,175,80,0.45);
+  color: #fff;
+}
+
+/* Sidebar */
+.sidebar-info-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 1.5rem;
+  box-shadow: var(--shadow);
+  border: 1.5px solid var(--sand-dark);
+  margin-bottom: 1.25rem;
+}
+.sidebar-info-card h6 {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 1rem; font-weight: 800;
+  text-transform: uppercase; letter-spacing: 1.5px;
+  color: var(--green-dark); margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid var(--green-pale);
+}
+.tip-row {
+  display: flex; align-items: flex-start; gap: 0.75rem;
+  margin-bottom: 0.85rem; font-size: 0.87rem; color: #444;
+}
+.tip-icon-box {
+  width: 32px; height: 32px;
+  background: var(--green-pale);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1rem; flex-shrink: 0;
+}
+.sev-row {
+  display: flex; align-items: center; gap: 0.75rem;
+  margin-bottom: 0.75rem; font-size: 0.85rem; color: #444;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Page Header Band -->
+<div class="page-header-band">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-2">
+        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Home</a></li>
+        <li class="breadcrumb-item active">Report Waste</li>
+      </ol>
+    </nav>
+    <h1>Report Beach Waste</h1>
+    <p style="opacity:.75;font-size:.95rem;margin:0;">Help us keep our coasts clean — every report triggers a response.</p>
+  </div>
+</div>
+
+<!-- Form Section -->
+<div class="report-page">
+  <div class="container">
+    <div class="row g-4 justify-content-center">
+
+      <!-- ── MAIN FORM ── -->
+      <div class="col-xl-7 col-lg-8">
+        <div class="form-card">
+          <div class="form-card-header">
+            <div class="form-card-header-icon">📋</div>
+            <div>
+              <h5>Waste Report Form</h5>
+              <p>Fill in all required details for fastest response</p>
+            </div>
+          </div>
+
+          <div class="form-card-body">
+            <form method="POST" enctype="multipart/form-data" novalidate>
+              {{ form.hidden_tag() }}
+
+              <!-- ─ Basic Details ─ -->
+              <div class="form-section-label">
+                <i class="bi bi-info-circle"></i> Basic Details
+              </div>
+
+              <div class="mb-3">
+                {{ form.title.label(class="form-label") }}
+                {{ form.title(class="form-control", placeholder="e.g. Plastic bottles near North Pier") }}
+              </div>
+              <div class="mb-4">
+                {{ form.description.label(class="form-label") }}
+                {{ form.description(class="form-control", rows="3",
+                   placeholder="Describe the waste type, quantity, and surrounding area…") }}
+              </div>
+
+              <div class="row g-3 mb-4">
+                <div class="col-sm-6">
+                  {{ form.waste_type.label(class="form-label") }}
+                  {{ form.waste_type(class="form-select") }}
+                </div>
+                <div class="col-sm-6">
+                  {{ form.severity.label(class="form-label") }}
+                  {{ form.severity(class="form-select", id="sev-select") }}
+                </div>
+              </div>
+
+              <!-- Severity badge hint -->
+              <div id="sev-hint" class="mb-4 p-3 rounded-3" style="background:#f8fdf8;border:1.5px solid var(--green-pale);font-size:.85rem;"></div>
+
+              <!-- ─ Location ─ -->
+              <div class="form-section-label">
+                <i class="bi bi-geo-alt"></i> Waste Location
+              </div>
+
+              <div class="location-box mb-4">
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-3">
+                  <div>
+                    <div style="font-weight:800;font-size:.9rem;color:var(--green-dark);">Pick from Interactive Map</div>
+                    <div class="text-muted" style="font-size:.8rem;">Click the button to open the map and drop a pin</div>
+                  </div>
+                  <a href="/pick-location" target="_blank"
+                     class="btn rounded-pill fw-800 px-4"
+                     style="background:var(--green-bright);color:#fff;font-size:.85rem;">
+                    <i class="bi bi-geo-alt-fill me-1"></i>Open Map Picker
+                  </a>
+                </div>
+                <div class="row g-2">
+                  <div class="col-sm-6">
+                    {{ form.latitude.label(class="form-label") }}
+                    {{ form.latitude(class="form-control", id="latitude", placeholder="e.g. 19.0760") }}
+                    {% if form.latitude.errors %}
+                      <div class="text-danger mt-1" style="font-size:.78rem;">{{ form.latitude.errors[0] }}</div>
+                    {% endif %}
+                  </div>
+                  <div class="col-sm-6">
+                    {{ form.longitude.label(class="form-label") }}
+                    {{ form.longitude(class="form-control", id="longitude", placeholder="e.g. 72.8777") }}
+                    {% if form.longitude.errors %}
+                      <div class="text-danger mt-1" style="font-size:.78rem;">{{ form.longitude.errors[0] }}</div>
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+
+              <!-- ─ Photo ─ -->
+              <div class="form-section-label">
+                <i class="bi bi-camera"></i> Photo Evidence
+              </div>
+
+              <div class="mb-4">
+                <div class="upload-zone" id="upload-zone"
+                     onclick="document.getElementById('img-input').click()">
+                  <div class="upload-zone-icon">📷</div>
+                  <div style="font-weight:800;font-size:.9rem;color:var(--green-dark);">
+                    Click to upload or drag &amp; drop
+                  </div>
+                  <div class="text-muted mt-1" style="font-size:.78rem;">PNG, JPG, GIF — max 10MB</div>
+                </div>
+                {{ form.image(class="d-none", id="img-input", accept="image/*") }}
+
+                <div id="img-preview-wrap">
+                  <img id="img-preview" src="" alt="Preview">
+                  <button type="button" id="img-remove" title="Remove">
+                    <i class="bi bi-x"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Submit -->
+              <button class="btn-submit-report" type="submit">
+                <i class="bi bi-send-fill me-2"></i>Submit Waste Report
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── SIDEBAR ── -->
+      <div class="col-xl-3 col-lg-4">
+
+        <div class="sidebar-info-card">
+          <h6><i class="bi bi-lightbulb-fill me-2 text-warning"></i>Reporting Tips</h6>
+          <div class="tip-row"><div class="tip-icon-box">📸</div><div>Take a clear photo that shows the full scale of waste.</div></div>
+          <div class="tip-row"><div class="tip-icon-box">🎯</div><div>Use the map picker for the most precise location.</div></div>
+          <div class="tip-row"><div class="tip-icon-box">📝</div><div>Describe nearby landmarks to help volunteers find the spot.</div></div>
+          <div class="tip-row"><div class="tip-icon-box">⚡</div><div>Mark as <strong>High</strong> severity for urgent dispatch.</div></div>
+        </div>
+
+        <div class="sidebar-info-card">
+          <h6><i class="bi bi-bar-chart-fill me-2 text-success"></i>Severity Guide</h6>
+          <div class="sev-row">
+            <span class="badge-status bs-low">Low</span>
+            <span>Minor litter, non-hazardous</span>
+          </div>
+          <div class="sev-row">
+            <span class="badge-status bs-medium">Medium</span>
+            <span>Moderate waste, needs cleanup in 1 week</span>
+          </div>
+          <div class="sev-row">
+            <span class="badge-status bs-high">High</span>
+            <span>Large dump, hazardous — urgent dispatch</span>
+          </div>
+        </div>
+
+        <div class="sidebar-info-card"
+             style="background:linear-gradient(130deg,var(--green-dark),var(--green-mid));color:#fff;border:none;">
+          <h6 style="color:var(--green-bright);border-color:rgba(76,175,80,.3);">
+            <i class="bi bi-telephone-fill me-2"></i>Emergency Hotline
+          </h6>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:1.8rem;font-weight:800;line-height:1;">
+            1800-BEACH-01
+          </div>
+          <div style="font-size:.8rem;opacity:.65;margin-top:.3rem;">Available 24/7 for critical events</div>
+        </div>
+
+        <div class="sidebar-info-card">
+          <h6><i class="bi bi-clock-fill me-2 text-primary"></i>Response Times</h6>
+          <div class="tip-row"><div class="tip-icon-box" style="background:#d1e7dd;">✅</div><div><strong>Low:</strong> Scheduled within 2 weeks</div></div>
+          <div class="tip-row"><div class="tip-icon-box" style="background:#fff8e1;">⚠️</div><div><strong>Medium:</strong> Within 3–5 days</div></div>
+          <div class="tip-row"><div class="tip-icon-box" style="background:#fde8e8;">🚨</div><div><strong>High:</strong> Same day, urgent alert sent</div></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+/* Image preview */
+const input = document.getElementById('img-input');
+const preview = document.getElementById('img-preview');
+const wrap = document.getElementById('img-preview-wrap');
+const zone = document.getElementById('upload-zone');
+const removeBtn = document.getElementById('img-remove');
+
+input.addEventListener('change', function() {
+  const file = this.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => { preview.src = e.target.result; wrap.style.display = 'block'; zone.style.display = 'none'; };
+  reader.readAsDataURL(file);
+});
+removeBtn.addEventListener('click', () => {
+  input.value = ''; preview.src = '';
+  wrap.style.display = 'none'; zone.style.display = 'block';
+});
+zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+zone.addEventListener('drop', e => {
+  e.preventDefault(); zone.classList.remove('dragover');
+  const file = e.dataTransfer.files[0];
+  if (file?.type.startsWith('image/')) {
+    const dt = new DataTransfer(); dt.items.add(file); input.files = dt.files;
+    input.dispatchEvent(new Event('change'));
+  }
+});
+
+/* Severity hint */
+const sevSel = document.getElementById('sev-select');
+const sevHint = document.getElementById('sev-hint');
+const hints = {
+  low: '<span class="badge-status bs-low me-2">Low Priority</span> Routine cleanup — scheduled within 2 weeks.',
+  medium: '<span class="badge-status bs-medium me-2">Medium Priority</span> Priority cleanup — dispatched within 3–5 days.',
+  high: '<span class="badge-status bs-high me-2">High Priority 🚨</span> <strong>Urgent!</strong> Volunteers alerted immediately. Same-day response.',
+};
+function updateHint() { sevHint.innerHTML = hints[sevSel.value] || ''; }
+sevSel.addEventListener('change', updateHint);
+updateHint();
+</script>
+{% endblock %}

@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}BeachGuard — Protect Our Shores{% endblock %}</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Barlow+Condensed:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+  <style>
+    :root {
+      --green-dark:   #1a4d2e;
+      --green-mid:    #2d7a4f;
+      --green-bright: #4caf50;
+      --green-light:  #a8d5b5;
+      --green-pale:   #e8f5e9;
+      --teal:         #00897b;
+      --ocean:        #0277bd;
+      --sand:         #faf8f4;
+      --sand-dark:    #ede9e0;
+      --coral:        #e53935;
+      --gold:         #f9a825;
+      --text-dark:    #1a2e1a;
+      --radius:       0.75rem;
+      --shadow:       0 4px 24px rgba(0,0,0,0.09);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--sand);
+      color: var(--text-dark);
+      padding-top: 108px; /* topbar(38) + navbar(70) */
+    }
+
+    h1,h2,h3,h4 { font-family: 'Barlow Condensed', sans-serif; letter-spacing: 0.3px; }
+
+    /* ══════════════ TOP UTILITY BAR ══════════════ */
+    .utility-bar {
+      background: var(--green-dark);
+      color: rgba(255,255,255,0.8);
+      font-size: 0.78rem;
+      padding: 0.45rem 0;
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1050;
+    }
+    .utility-bar a { color: rgba(255,255,255,0.8); text-decoration: none; transition: color .2s; }
+    .utility-bar a:hover { color: #fff; }
+    .utility-bar .util-item { display: flex; align-items: center; gap: 0.35rem; }
+    .utility-social a {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 22px; height: 22px;
+      border-radius: 4px;
+      background: rgba(255,255,255,0.1);
+      color: rgba(255,255,255,0.8);
+      font-size: 0.75rem;
+      transition: background .2s;
+    }
+    .utility-social a:hover { background: var(--green-bright); color: #fff; }
+
+    /* ══════════════ NAVBAR ══════════════ */
+    .navbar-main {
+      background: #fff;
+      border-bottom: 3px solid var(--green-bright);
+      padding: 0.6rem 0;
+      position: fixed;
+      top: 38px; left: 0; right: 0;
+      z-index: 1040;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.08);
+    }
+    .navbar-brand-wrap {
+      display: flex; align-items: center; gap: 0.6rem;
+      text-decoration: none;
+    }
+    .brand-icon {
+      width: 42px; height: 42px;
+      background: linear-gradient(135deg, var(--green-bright), var(--green-dark));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem;
+      box-shadow: 0 3px 10px rgba(76,175,80,0.35);
+    }
+    .brand-text {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: var(--green-dark);
+      letter-spacing: -0.5px;
+      line-height: 1;
+    }
+    .brand-text span { color: var(--green-bright); }
+
+    .nav-link-main {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--text-dark) !important;
+      padding: 0.5rem 0.9rem !important;
+      border-radius: 6px;
+      transition: all .2s;
+      position: relative;
+    }
+    .nav-link-main::after {
+      content: '';
+      position: absolute;
+      bottom: 4px; left: 0.9rem; right: 0.9rem;
+      height: 2px;
+      background: var(--green-bright);
+      transform: scaleX(0);
+      transition: transform .25s;
+    }
+    .nav-link-main:hover::after,
+    .nav-link-main.active::after { transform: scaleX(1); }
+    .nav-link-main:hover { color: var(--green-dark) !important; }
+
+    .btn-schedule {
+      background: var(--green-bright);
+      color: #fff !important;
+      font-weight: 800;
+      font-size: 0.88rem;
+      padding: 0.55rem 1.4rem;
+      border-radius: 50px;
+      border: none;
+      transition: all .25s;
+      box-shadow: 0 3px 12px rgba(76,175,80,0.4);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .btn-schedule:hover {
+      background: var(--green-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(26,77,46,0.4);
+      color: #fff !important;
+    }
+
+    /* ══════════════ FLASH ══════════════ */
+    .alert { border-radius: var(--radius); border: none; }
+
+    /* ══════════════ FOOTER ══════════════ */
+    footer {
+      background: var(--green-dark);
+      color: rgba(255,255,255,0.75);
+      padding: 4rem 0 0;
+      margin-top: 5rem;
+    }
+    .footer-brand-name {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 2rem; font-weight: 800;
+      color: #fff; letter-spacing: -0.5px;
+    }
+    .footer-brand-name span { color: var(--green-bright); }
+    .footer-desc { font-size: 0.88rem; line-height: 1.7; margin-top: 0.75rem; max-width: 280px; }
+    .footer-heading {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 2px;
+      color: #fff; margin-bottom: 1.25rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--green-bright);
+      display: inline-block;
+    }
+    .footer-link {
+      display: flex; align-items: center; gap: 0.5rem;
+      color: rgba(255,255,255,0.65);
+      text-decoration: none;
+      font-size: 0.88rem;
+      padding: 0.25rem 0;
+      transition: color .2s;
+    }
+    .footer-link:hover { color: var(--green-bright); }
+    .footer-link i { font-size: 0.75rem; }
+    .footer-contact-item {
+      display: flex; align-items: flex-start; gap: 0.75rem;
+      font-size: 0.88rem; margin-bottom: 0.9rem;
+    }
+    .footer-contact-icon {
+      width: 32px; height: 32px;
+      background: rgba(76,175,80,0.2);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--green-bright);
+      flex-shrink: 0;
+    }
+    .footer-social a {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 36px; height: 36px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 8px;
+      color: rgba(255,255,255,0.7);
+      font-size: 0.95rem;
+      transition: all .2s;
+      text-decoration: none;
+    }
+    .footer-social a:hover { background: var(--green-bright); color: #fff; }
+    .footer-bottom {
+      background: rgba(0,0,0,0.2);
+      margin-top: 3rem;
+      padding: 1rem 0;
+      font-size: 0.8rem;
+      color: rgba(255,255,255,0.4);
+      text-align: center;
+    }
+
+    /* ══════════════ BADGES ══════════════ */
+    .badge-status {
+      display: inline-flex; align-items: center; gap: 0.3rem;
+      padding: 0.28em 0.75em;
+      border-radius: 50px;
+      font-size: 0.72rem; font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+    .bs-reported { background:#fff3cd; color:#856404; }
+    .bs-assigned { background:#cff4fc; color:#055160; }
+    .bs-cleaned  { background:#d1e7dd; color:#0a3622; }
+    .bs-high     { background:#fde8e8; color:#c62828; }
+    .bs-medium   { background:#fff8e1; color:#f57f17; }
+    .bs-low      { background:#e8f5e9; color:#2e7d32; }
+
+    /* ══════════════ SECTION TAG ══════════════ */
+    .section-tag {
+      display: inline-block;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.85rem; font-weight: 700;
+      letter-spacing: 2.5px; text-transform: uppercase;
+      color: var(--green-bright);
+      background: rgba(76,175,80,0.12);
+      padding: 0.3rem 0.9rem;
+      border-radius: 50px;
+      border-left: 3px solid var(--green-bright);
+    }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<!-- ══ UTILITY BAR ══ -->
+<div class="utility-bar">
+  <div class="container">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+      <div class="d-flex align-items-center gap-3 flex-wrap">
+        <div class="util-item"><i class="bi bi-clock"></i> Mon–Sat 07:00–18:00</div>
+        <div class="util-item d-none d-md-flex"><i class="bi bi-envelope"></i>
+          <a href="mailto:info@beachguard.org">info@beachguard.org</a>
+        </div>
+        <div class="util-item d-none d-lg-flex"><i class="bi bi-telephone"></i>
+          <a href="tel:+18008322401">+1 (800) BEACH-01</a>
+        </div>
+      </div>
+      <div class="utility-social d-flex gap-1">
+        <a href="#"><i class="bi bi-facebook"></i></a>
+        <a href="#"><i class="bi bi-twitter-x"></i></a>
+        <a href="#"><i class="bi bi-youtube"></i></a>
+        <a href="#"><i class="bi bi-instagram"></i></a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MAIN NAVBAR ══ -->
+<nav class="navbar-main">
+  <div class="container d-flex align-items-center justify-content-between">
+    <a class="navbar-brand-wrap" href="{{ url_for('index') }}">
+      <div class="brand-icon">🌊</div>
+      <div class="brand-text">Beach<span>Guard</span></div>
+    </a>
+
+    <button class="navbar-toggler border-0 d-lg-none" type="button"
+            data-bs-toggle="collapse" data-bs-target="#navMain" style="background:none;">
+      <i class="bi bi-list fs-2 text-dark"></i>
+    </button>
+
+    <div class="collapse navbar-collapse d-lg-flex align-items-center gap-1 justify-content-center" id="navMain">
+      <a class="nav-link-main {% if request.endpoint == 'index' %}active{% endif %}"
+         href="{{ url_for('index') }}">Home</a>
+      <a class="nav-link-main {% if request.endpoint == 'map_view' %}active{% endif %}"
+         href="{{ url_for('map_view') }}">Waste Map</a>
+      <a class="nav-link-main {% if request.endpoint == 'report' %}active{% endif %}"
+         href="{{ url_for('report') }}">Report Waste</a>
+      <a class="nav-link-main" href="#">Volunteers</a>
+      <a class="nav-link-main" href="#">About</a>
+      <a class="nav-link-main" href="#">Contact</a>
+    </div>
+
+    <div class="d-none d-lg-block">
+      <a href="{{ url_for('report') }}" class="btn-schedule">
+        <i class="bi bi-plus-circle-fill"></i> Report Waste
+      </a>
+    </div>
+  </div>
+</nav>
+
+<!-- ══ FLASH ══ -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="container mt-3">
+      {% for cat, msg in messages %}
+        <div class="alert alert-{{ cat }} alert-dismissible fade show d-flex align-items-center gap-2">
+          {% if cat == 'success' %}<i class="bi bi-check-circle-fill text-success fs-5"></i>{% endif %}
+          {% if cat == 'danger' or cat == 'error' %}<i class="bi bi-exclamation-triangle-fill text-danger fs-5"></i>{% endif %}
+          <span>{{ msg }}</span>
+          <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+{% block content %}{% endblock %}
+
+<!-- ══ FOOTER ══ -->
+<footer>
+  <div class="container">
+    <div class="row gy-5">
+
+      <!-- Brand col -->
+      <div class="col-lg-4 col-md-6">
+        <div class="footer-brand-name">Beach<span>Guard</span></div>
+        <p class="footer-desc">
+          A citizen-powered platform protecting coastlines through community reporting, volunteer coordination, and real-time waste tracking.
+        </p>
+        <div class="footer-social d-flex gap-2 mt-3">
+          <a href="#"><i class="bi bi-facebook"></i></a>
+          <a href="#"><i class="bi bi-twitter-x"></i></a>
+          <a href="#"><i class="bi bi-youtube"></i></a>
+          <a href="#"><i class="bi bi-instagram"></i></a>
+          <a href="#"><i class="bi bi-linkedin"></i></a>
+        </div>
+      </div>
+
+      <!-- Quick Links -->
+      <div class="col-lg-2 col-md-3 col-6">
+        <div class="footer-heading">Quick Links</div>
+        <nav class="d-flex flex-column">
+          <a class="footer-link" href="{{ url_for('index') }}"><i class="bi bi-chevron-right"></i>Home</a>
+          <a class="footer-link" href="{{ url_for('map_view') }}"><i class="bi bi-chevron-right"></i>Waste Map</a>
+          <a class="footer-link" href="{{ url_for('report') }}"><i class="bi bi-chevron-right"></i>Report Waste</a>
+          <a class="footer-link" href="#"><i class="bi bi-chevron-right"></i>Volunteers</a>
+          <a class="footer-link" href="#"><i class="bi bi-chevron-right"></i>About Us</a>
+        </nav>
+      </div>
+
+      <!-- Services -->
+      <div class="col-lg-2 col-md-3 col-6">
+        <div class="footer-heading">Services</div>
+        <nav class="d-flex flex-column">
+          <a class="footer-link" href="#"><i class="bi bi-chevron-right"></i>Waste Collection</a>
+          <a class="footer-link" href="#"><i class="bi bi-chevron-right"></i>Beach Monitoring</a>
+          <a class="footer-link" href="#"><i class="bi bi-chevron-right"></i>Cleanup Drives</a>
+          <a class="footer-link" href="#"><i class="bi bi-chevron-right"></i>Volunteer Training</a>
+          <a class="footer-link" href="#"><i class="bi bi-chevron-right"></i>NGO Partnerships</a>
+        </nav>
+      </div>
+
+      <!-- Contact -->
+      <div class="col-lg-4 col-md-6">
+        <div class="footer-heading">Contact Us</div>
+        <div class="footer-contact-item">
+          <div class="footer-contact-icon"><i class="bi bi-geo-alt-fill"></i></div>
+          <div>123 Coastal Ave, Marine District,<br>Mumbai, Maharashtra 400001</div>
+        </div>
+        <div class="footer-contact-item">
+          <div class="footer-contact-icon"><i class="bi bi-telephone-fill"></i></div>
+          <div>+1 (800) BEACH-01<br><small style="opacity:.6">Mon–Sat 07:00–18:00</small></div>
+        </div>
+        <div class="footer-contact-item">
+          <div class="footer-contact-icon"><i class="bi bi-envelope-fill"></i></div>
+          <div>info@beachguard.org<br><small style="opacity:.6">We reply within 24 hours</small></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <span>© 2026 BeachGuard Initiative · All rights reserved.</span>
+      <span>Built for a cleaner planet 🌍 · Save Beaches. Save Life.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

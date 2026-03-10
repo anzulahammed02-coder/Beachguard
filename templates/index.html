@@ -1,0 +1,802 @@
+{% extends "base.html" %}
+{% block title %}BeachGuard — Protect Our Shores{% endblock %}
+
+{% block extra_head %}
+<style>
+/* ══════════════════════════════════════
+   HERO
+══════════════════════════════════════ */
+.hero-section {
+  position: relative;
+  min-height: 92vh;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background: var(--green-dark);
+}
+.hero-bg-img {
+  position: absolute;
+  inset: 0;
+  background-image: url("{{ url_for('static', filename='images/hero_volunteers.png') }}");
+  background-size: cover;
+  background-position: center 30%;
+  opacity: 0.42;
+  z-index: 0;
+}
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    rgba(26,77,46,0.96) 0%,
+    rgba(26,77,46,0.78) 45%,
+    rgba(26,77,46,0.15) 100%
+  );
+  z-index: 1;
+}
+.hero-content {
+  position: relative;
+  z-index: 2;
+  padding: 80px 0 60px;
+}
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  background: rgba(76,175,80,0.25);
+  border: 1px solid rgba(76,175,80,0.5);
+  color: var(--green-bright);
+  padding: 0.4rem 1rem;
+  border-radius: 50px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-bottom: 1.5rem;
+}
+.hero-content h1 {
+  font-size: clamp(2.8rem, 6.5vw, 5.2rem);
+  font-weight: 800;
+  color: #fff;
+  line-height: 1.05;
+  margin-bottom: 1.5rem;
+}
+.hero-content h1 .highlight {
+  color: var(--green-bright);
+  position: relative;
+}
+.hero-sub {
+  font-size: 1.1rem;
+  color: rgba(255,255,255,0.82);
+  max-width: 500px;
+  line-height: 1.75;
+  margin-bottom: 2.5rem;
+}
+.btn-hero-green {
+  background: var(--green-bright);
+  color: #fff;
+  font-weight: 800;
+  padding: 0.9rem 2.2rem;
+  border-radius: 50px;
+  font-size: 1rem;
+  border: none;
+  text-decoration: none;
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  transition: all .3s;
+  box-shadow: 0 5px 20px rgba(76,175,80,0.5);
+}
+.btn-hero-green:hover {
+  background: #fff; color: var(--green-dark);
+  transform: translateY(-3px);
+  box-shadow: 0 10px 28px rgba(76,175,80,0.45);
+}
+.btn-hero-outline {
+  background: transparent;
+  color: #fff;
+  font-weight: 700;
+  padding: 0.9rem 2.2rem;
+  border-radius: 50px;
+  font-size: 1rem;
+  border: 2px solid rgba(255,255,255,0.55);
+  text-decoration: none;
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  transition: all .3s;
+}
+.btn-hero-outline:hover {
+  background: rgba(255,255,255,0.12);
+  border-color: #fff; color: #fff;
+}
+/* Hero right image card */
+.hero-img-card {
+  position: relative;
+  z-index: 2;
+}
+.hero-img-wrap {
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.45);
+  border: 4px solid rgba(76,175,80,0.4);
+  transform: perspective(1000px) rotateY(-4deg) rotateX(2deg);
+  transition: transform .4s;
+}
+.hero-img-wrap:hover { transform: perspective(1000px) rotateY(0deg) rotateX(0deg); }
+.hero-img-wrap img {
+  width: 100%;
+  height: 500px;
+  object-fit: cover;
+  display: block;
+}
+.hero-stat-pill {
+  position: absolute;
+  background: #fff;
+  border-radius: 14px;
+  padding: 0.75rem 1.1rem;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+  display: flex; align-items: center; gap: 0.65rem;
+  z-index: 3;
+}
+.hero-stat-pill .pill-icon {
+  width: 42px; height: 42px;
+  background: var(--green-pale);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.3rem;
+}
+.hero-stat-pill .pill-num {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 1.5rem; font-weight: 800;
+  color: var(--green-dark); line-height: 1;
+}
+.hero-stat-pill .pill-label {
+  font-size: 0.72rem; color: #888; margin-top: 1px;
+}
+.pill-top-left  { top: -18px; left: -20px; }
+.pill-bot-right { bottom: -18px; right: -20px; }
+
+/* Wave bottom */
+.hero-wave {
+  position: absolute;
+  bottom: -1px; left: 0; right: 0;
+  z-index: 3;
+}
+
+/* ══════════════════════════════════════
+   SCROLLING SERVICES TICKER
+══════════════════════════════════════ */
+.services-ticker {
+  background: var(--green-bright);
+  padding: 0.9rem 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.ticker-track {
+  display: inline-flex;
+  animation: ticker-scroll 28s linear infinite;
+}
+.ticker-item {
+  display: inline-flex; align-items: center; gap: 0.6rem;
+  color: #fff;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 1.05rem; font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  padding: 0 2.5rem;
+}
+.ticker-dot {
+  width: 6px; height: 6px;
+  background: rgba(255,255,255,0.5);
+  border-radius: 50%;
+}
+@keyframes ticker-scroll {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+/* ══════════════════════════════════════
+   STATS BAR
+══════════════════════════════════════ */
+.stats-section {
+  background: #fff;
+  padding: 3.5rem 0;
+  border-bottom: 1px solid var(--sand-dark);
+}
+.stat-box {
+  text-align: center;
+  padding: 1rem;
+  border-right: 1px solid var(--sand-dark);
+}
+.stat-box:last-child { border-right: none; }
+.stat-num {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 3.2rem; font-weight: 800;
+  color: var(--green-dark); line-height: 1;
+}
+.stat-num sup { font-size: 1.5rem; color: var(--green-bright); }
+.stat-label { font-size: 0.82rem; color: #888; text-transform: uppercase; letter-spacing: 1px; margin-top: 0.3rem; font-weight: 700; }
+.stat-icon {
+  width: 52px; height: 52px;
+  background: var(--green-pale);
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.5rem;
+  margin: 0 auto 0.75rem;
+}
+
+/* ══════════════════════════════════════
+   HOW IT WORKS
+══════════════════════════════════════ */
+.how-section {
+  padding: 90px 0;
+  background: var(--sand);
+}
+.how-img-wrap {
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  position: relative;
+}
+.how-img-wrap img { width: 100%; height: 480px; object-fit: cover; display: block; }
+.how-img-badge {
+  position: absolute;
+  bottom: 24px; left: 24px;
+  background: #fff;
+  border-radius: 14px;
+  padding: 1rem 1.25rem;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.14);
+  display: flex; align-items: center; gap: 0.9rem;
+}
+.how-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.25rem;
+  padding: 1.5rem;
+  border-radius: var(--radius);
+  background: #fff;
+  border: 1.5px solid var(--sand-dark);
+  margin-bottom: 1rem;
+  transition: all .25s;
+  position: relative;
+  overflow: hidden;
+}
+.how-step::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 4px;
+  background: var(--green-bright);
+  transform: scaleY(0);
+  transition: transform .25s;
+  transform-origin: bottom;
+}
+.how-step:hover { box-shadow: var(--shadow); transform: translateX(4px); }
+.how-step:hover::before { transform: scaleY(1); }
+.step-num {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 2.2rem; font-weight: 800;
+  color: var(--green-pale);
+  line-height: 1; flex-shrink: 0;
+  min-width: 36px;
+}
+.step-icon-box {
+  width: 52px; height: 52px;
+  background: var(--green-pale);
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.5rem; flex-shrink: 0;
+  transition: background .25s;
+}
+.how-step:hover .step-icon-box { background: var(--green-bright); }
+.step-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 1.2rem; font-weight: 700;
+  color: var(--green-dark); margin-bottom: 0.25rem;
+}
+
+/* ══════════════════════════════════════
+   SERVICES GRID
+══════════════════════════════════════ */
+.services-section {
+  padding: 90px 0;
+  background: var(--green-dark);
+  color: #fff;
+}
+.service-card {
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: all .3s;
+  height: 100%;
+}
+.service-card:hover {
+  background: rgba(76,175,80,0.2);
+  border-color: var(--green-bright);
+  transform: translateY(-6px);
+  box-shadow: 0 12px 35px rgba(0,0,0,0.3);
+}
+.service-card-img {
+  width: 100%; height: 180px;
+  object-fit: cover;
+  display: block;
+  filter: brightness(0.85);
+  transition: filter .3s;
+}
+.service-card:hover .service-card-img { filter: brightness(1); }
+.service-card-body { padding: 1.25rem; }
+.service-card-icon {
+  width: 44px; height: 44px;
+  background: var(--green-bright);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.3rem;
+  margin-bottom: 0.75rem;
+}
+.service-card-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 1.2rem; font-weight: 700;
+  color: #fff; margin-bottom: 0.5rem;
+}
+
+/* ══════════════════════════════════════
+   RECENT REPORTS
+══════════════════════════════════════ */
+.reports-section {
+  padding: 90px 0;
+  background: #fff;
+}
+.report-card {
+  background: #fff;
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  border: 1.5px solid var(--sand-dark);
+  transition: all .28s;
+  height: 100%;
+}
+.report-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 36px rgba(0,0,0,0.12);
+  border-color: var(--green-light);
+}
+.report-card-img { width: 100%; height: 165px; object-fit: cover; }
+.report-card-img-placeholder {
+  width: 100%; height: 165px;
+  background: linear-gradient(135deg, var(--green-pale), #c8e6c9);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2.5rem;
+}
+.report-card-body { padding: 1.1rem 1.25rem; }
+
+/* ══════════════════════════════════════
+   ALERT BANNER
+══════════════════════════════════════ */
+.alert-band {
+  background: linear-gradient(90deg, #b71c1c, #e53935);
+  color: #fff;
+  padding: 0.9rem 0;
+}
+.alert-band-inner {
+  display: flex; align-items: center;
+  gap: 1rem; flex-wrap: wrap;
+}
+
+/* ══════════════════════════════════════
+   CTA
+══════════════════════════════════════ */
+.cta-section {
+  padding: 100px 0;
+  background: linear-gradient(130deg, var(--green-dark) 0%, #0a3320 100%);
+  color: #fff;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.cta-section::before {
+  content: '';
+  position: absolute;
+  width: 600px; height: 600px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(76,175,80,0.18) 0%, transparent 70%);
+  top: -200px; left: -100px;
+  pointer-events: none;
+}
+.cta-section::after {
+  content: '';
+  position: absolute;
+  width: 400px; height: 400px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(76,175,80,0.12) 0%, transparent 70%);
+  bottom: -150px; right: -80px;
+  pointer-events: none;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ══════════ HERO ══════════ -->
+<section class="hero-section">
+  <div class="hero-bg-img"></div>
+  <div class="hero-overlay"></div>
+
+  <div class="container hero-content">
+    <div class="row align-items-center gy-5">
+
+      <!-- Left text -->
+      <div class="col-lg-6">
+        <div class="hero-badge">
+          <i class="bi bi-shield-check-fill"></i>
+          Citizen-Powered Beach Conservation
+        </div>
+        <h1>
+          Efficient Waste<br>
+          Cleanup For A<br>
+          <span class="highlight">Greener World</span>
+        </h1>
+        <p class="hero-sub">
+          Delivering smart waste-reporting solutions for communities, volunteers &amp; authorities — keeping beaches clean and protecting marine life every day.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+          <a href="{{ url_for('report') }}" class="btn-hero-green">
+            <i class="bi bi-plus-circle-fill"></i> Report Beach Waste
+          </a>
+          <a href="{{ url_for('map_view') }}" class="btn-hero-outline">
+            <i class="bi bi-map-fill"></i> View Live Map
+          </a>
+        </div>
+      </div>
+
+      <!-- Right image card -->
+      <div class="col-lg-6 d-none d-lg-block">
+        <div class="hero-img-card">
+          <!-- Floating stat pills -->
+          <div class="hero-stat-pill pill-top-left">
+            <div class="pill-icon">🗑️</div>
+            <div>
+              <div class="pill-num" id="pill-reports">0</div>
+              <div class="pill-label">Reports Filed</div>
+            </div>
+          </div>
+
+          <div class="hero-img-wrap">
+            <img src="{{ url_for('static', filename='images/hero_volunteers.png') }}"
+                 alt="Beach cleanup volunteers">
+          </div>
+
+          <div class="hero-stat-pill pill-bot-right">
+            <div class="pill-icon">✅</div>
+            <div>
+              <div class="pill-num" id="pill-cleaned">0</div>
+              <div class="pill-label">Areas Cleaned</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wave -->
+  <svg class="hero-wave" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 60" preserveAspectRatio="none">
+    <path fill="var(--green-bright)" d="M0,30 C360,60 1080,0 1440,30 L1440,60 L0,60 Z"/>
+  </svg>
+</section>
+
+<!-- ══════════ SCROLLING TICKER ══════════ -->
+<div class="services-ticker">
+  <div class="ticker-track">
+    {% set items = ['🌊 Beach Monitoring','♻️ Waste Collection','🧹 Cleanup Drives','📍 Live Waste Map','👥 Volunteer Network','🐠 Marine Life Protection','🗺️ Real-Time Tracking','⚡ Rapid Response','🌿 Eco Awareness','🏖️ Shore Patrol'] %}
+    {% for item in items %}
+      <span class="ticker-item">{{ item }}<span class="ticker-dot"></span></span>
+    {% endfor %}
+    {% for item in items %}
+      <span class="ticker-item">{{ item }}<span class="ticker-dot"></span></span>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- ══════════ ALERT BAND ══════════ -->
+<div class="alert-band">
+  <div class="container">
+    <div class="alert-band-inner">
+      <i class="bi bi-exclamation-triangle-fill fs-5 flex-shrink-0"></i>
+      <strong>🔴 High Alert:</strong>
+      <span>Multiple high-severity reports near Marina Beach &amp; Juhu Beach. Volunteer teams dispatched.</span>
+      <a href="{{ url_for('map_view') }}"
+         class="btn btn-sm btn-light rounded-pill fw-700 ms-auto px-3"
+         style="font-size:0.8rem;font-weight:800;">View on Map →</a>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ STATS ══════════ -->
+<section class="stats-section">
+  <div class="container">
+    <div class="row g-0">
+      <div class="col-6 col-md-3">
+        <div class="stat-box">
+          <div class="stat-icon">🗑️</div>
+          <div class="stat-num"><span id="stat-total">0</span><sup>+</sup></div>
+          <div class="stat-label">Waste Reports</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-box">
+          <div class="stat-icon">✅</div>
+          <div class="stat-num"><span id="stat-cleaned">0</span><sup>+</sup></div>
+          <div class="stat-label">Areas Cleaned</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-box">
+          <div class="stat-icon">🙋</div>
+          <div class="stat-num">240<sup>+</sup></div>
+          <div class="stat-label">Active Volunteers</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-box">
+          <div class="stat-icon">🏖️</div>
+          <div class="stat-num">18<sup>+</sup></div>
+          <div class="stat-label">Beaches Protected</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ HOW IT WORKS ══════════ -->
+<section class="how-section">
+  <div class="container">
+    <div class="row gy-5 align-items-center">
+
+      <!-- Image side -->
+      <div class="col-lg-5">
+        <div class="how-img-wrap">
+          <img src="{{ url_for('static', filename='images/beach_cleanup_illustration.jpg') }}"
+               alt="Volunteers cleaning beach">
+          <div class="how-img-badge">
+            <div style="width:46px;height:46px;background:var(--green-pale);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0;">🏆</div>
+            <div>
+              <div style="font-family:'Barlow Condensed',sans-serif;font-size:1.3rem;font-weight:800;color:var(--green-dark);line-height:1;">158+</div>
+              <div style="font-size:0.75rem;color:#888;font-weight:700;text-transform:uppercase;letter-spacing:.5px;">Cleanup Projects</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Steps side -->
+      <div class="col-lg-7">
+        <div class="section-tag mb-3">How It Works</div>
+        <h2 style="font-size:2.8rem;font-weight:800;color:var(--green-dark);margin-bottom:0.5rem;">
+          A Simple Process For All Your<br>Waste Management Needs
+        </h2>
+        <p class="text-muted mb-4" style="font-size:0.95rem;max-width:480px;">
+          Delivering smart beach solutions for citizens, volunteers &amp; authorities — keeping communities clean and protecting the environment.
+        </p>
+
+        <div class="how-step">
+          <div class="step-num">01</div>
+          <div class="step-icon-box">📍</div>
+          <div>
+            <div class="step-title">Report &amp; Pin Waste Location</div>
+            <div class="text-muted" style="font-size:0.88rem;">Use our form to report waste with exact GPS coordinates. Attach a photo for faster dispatch.</div>
+          </div>
+        </div>
+
+        <div class="how-step">
+          <div class="step-num">02</div>
+          <div class="step-icon-box">🔍</div>
+          <div>
+            <div class="step-title">Assessment &amp; Volunteer Dispatch</div>
+            <div class="text-muted" style="font-size:0.88rem;">Our team reviews reports, classifies severity, and dispatches the nearest volunteer squad.</div>
+          </div>
+        </div>
+
+        <div class="how-step">
+          <div class="step-num">03</div>
+          <div class="step-icon-box">🧹</div>
+          <div>
+            <div class="step-title">Cleanup &amp; Verification</div>
+            <div class="text-muted" style="font-size:0.88rem;">Volunteers clean the area and upload proof photos. The report is marked ✅ Cleaned on the live map.</div>
+          </div>
+        </div>
+
+        <div class="how-step">
+          <div class="step-num">04</div>
+          <div class="step-icon-box">📊</div>
+          <div>
+            <div class="step-title">Reporting &amp; Impact Tracking</div>
+            <div class="text-muted" style="font-size:0.88rem;">Monthly impact reports shared with NGOs and authorities. Every cleanup is counted and celebrated.</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ SERVICES GRID ══════════ -->
+<section class="services-section">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="section-tag" style="color:var(--green-bright);background:rgba(76,175,80,0.15);">Our Services</div>
+      <h2 style="font-size:2.8rem;font-weight:800;color:#fff;margin-top:0.75rem;">
+        What BeachGuard Does
+      </h2>
+      <p style="color:rgba(255,255,255,0.6);max-width:520px;margin:0.75rem auto 0;font-size:0.95rem;">
+        From citizen reporting to government coordination — a full ecosystem for cleaner coastlines.
+      </p>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3">
+        <div class="service-card">
+          <div style="height:160px;background:linear-gradient(135deg,#1a4d2e,#2d7a4f);display:flex;align-items:center;justify-content:center;font-size:4rem;">🌊</div>
+          <div class="service-card-body">
+            <div class="service-card-icon">📍</div>
+            <div class="service-card-title">Waste Reporting</div>
+            <p style="font-size:0.83rem;color:rgba(255,255,255,0.6);margin:0;">Pin waste locations with photos and GPS in under 60 seconds.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="service-card">
+          <div style="height:160px;background:linear-gradient(135deg,#004d40,#00897b);display:flex;align-items:center;justify-content:center;font-size:4rem;">♻️</div>
+          <div class="service-card-body">
+            <div class="service-card-icon">🗺️</div>
+            <div class="service-card-title">Live Map Tracking</div>
+            <p style="font-size:0.83rem;color:rgba(255,255,255,0.6);margin:0;">Real-time map of all reported and cleaned areas, filterable by severity.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="service-card">
+          <div style="height:160px;background:linear-gradient(135deg,#1b5e20,#388e3c);display:flex;align-items:center;justify-content:center;font-size:4rem;">🧹</div>
+          <div class="service-card-body">
+            <div class="service-card-icon">👥</div>
+            <div class="service-card-title">Volunteer Network</div>
+            <p style="font-size:0.83rem;color:rgba(255,255,255,0.6);margin:0;">Connecting trained cleanup squads to high-priority beach waste zones.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="service-card">
+          <div style="height:160px;background:linear-gradient(135deg,#0d47a1,#1976d2);display:flex;align-items:center;justify-content:center;font-size:4rem;">🐠</div>
+          <div class="service-card-body">
+            <div class="service-card-icon">🌿</div>
+            <div class="service-card-title">Marine Protection</div>
+            <p style="font-size:0.83rem;color:rgba(255,255,255,0.6);margin:0;">Long-term monitoring programs protecting ocean ecosystems from pollution.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ RECENT REPORTS ══════════ -->
+<section class="reports-section">
+  <div class="container">
+    <div class="d-flex align-items-end justify-content-between flex-wrap gap-3 mb-5">
+      <div>
+        <div class="section-tag mb-2">Live Reports</div>
+        <h2 style="font-size:2.6rem;font-weight:800;color:var(--green-dark);margin:0;">Recent Waste Reports</h2>
+      </div>
+      <a href="{{ url_for('map_view') }}"
+         class="btn rounded-pill px-4 fw-800"
+         style="background:var(--green-bright);color:#fff;font-family:'Barlow Condensed',sans-serif;font-size:1rem;letter-spacing:.3px;">
+        <i class="bi bi-map me-1"></i> View All on Map
+      </a>
+    </div>
+
+    <div class="row g-4" id="reports-grid">
+      <div class="col-12 text-center py-5" id="reports-loading">
+        <div class="spinner-border text-success mb-3" role="status"></div>
+        <p class="text-muted" style="font-size:0.9rem;">Loading recent reports…</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ CTA ══════════ -->
+<section class="cta-section">
+  <div class="container position-relative" style="z-index:2">
+    <div class="section-tag mb-3" style="color:var(--green-bright);background:rgba(76,175,80,0.15);">Join The Mission</div>
+    <h2 style="font-size:3.2rem;font-weight:800;color:#fff;margin-bottom:1rem;">
+      Be The Change Our Oceans Need
+    </h2>
+    <p style="color:rgba(255,255,255,0.7);max-width:500px;margin:0 auto 2.5rem;font-size:1.05rem;line-height:1.7;">
+      Every report matters. Every cleanup counts. Start protecting your beach today and inspire your community to act.
+    </p>
+    <div class="d-flex justify-content-center flex-wrap gap-3">
+      <a href="{{ url_for('report') }}"
+         class="btn btn-lg rounded-pill fw-800 px-5"
+         style="background:var(--green-bright);color:#fff;font-family:'Barlow Condensed',sans-serif;font-size:1.1rem;letter-spacing:.3px;box-shadow:0 5px 20px rgba(76,175,80,0.5);">
+        <i class="bi bi-plus-circle me-2"></i>Submit a Report
+      </a>
+      <a href="{{ url_for('map_view') }}"
+         class="btn btn-lg btn-outline-light rounded-pill fw-700 px-5"
+         style="font-family:'Barlow Condensed',sans-serif;font-size:1.1rem;letter-spacing:.3px;">
+        <i class="bi bi-map me-2"></i>Explore Map
+      </a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+/* Counter animation */
+function animCount(el, target) {
+  if (!el) return;
+  let n = 0, step = Math.max(1, Math.ceil(target / 55));
+  const t = setInterval(() => {
+    n = Math.min(n + step, target);
+    el.textContent = n;
+    if (n >= target) clearInterval(t);
+  }, 22);
+}
+
+function statusBadge(s) {
+  const m = { reported:['bs-reported','Pending'], assigned:['bs-assigned','Assigned'], cleaned:['bs-cleaned','Cleaned'] };
+  const [c, l] = m[s] || m.reported;
+  return `<span class="badge-status ${c}">${l}</span>`;
+}
+function sevBadge(s) {
+  const c = {high:'bs-high',medium:'bs-medium',low:'bs-low'}[s] || 'bs-low';
+  return `<span class="badge-status ${c}">${s.charAt(0).toUpperCase()+s.slice(1)}</span>`;
+}
+
+fetch('/api/reports')
+  .then(r => r.json())
+  .then(data => {
+    const cleaned = data.filter(r => r.status === 'cleaned').length;
+    animCount(document.getElementById('stat-total'), data.length);
+    animCount(document.getElementById('stat-cleaned'), cleaned);
+    animCount(document.getElementById('pill-reports'), data.length);
+    animCount(document.getElementById('pill-cleaned'), cleaned);
+
+    const grid = document.getElementById('reports-grid');
+    grid.innerHTML = '';
+
+    if (!data.length) {
+      grid.innerHTML = `<div class="col-12 text-center py-5 text-muted">
+        <i class="bi bi-inbox fs-1 d-block mb-3 opacity-25"></i>
+        No reports yet. <a href="/report" class="text-success fw-700">Be the first!</a>
+      </div>`;
+      return;
+    }
+
+    data.slice(0, 6).forEach(r => {
+      const imgEl = r.image_url
+        ? `<img src="${r.image_url}" class="report-card-img" alt="Waste photo">`
+        : `<div class="report-card-img-placeholder">🗑️</div>`;
+      const date = new Date(r.created_at).toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' });
+      grid.innerHTML += `
+        <div class="col-md-6 col-lg-4">
+          <div class="report-card">
+            ${imgEl}
+            <div class="report-card-body">
+              <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                ${statusBadge(r.status)}
+                ${sevBadge(r.severity)}
+              </div>
+              <h5 style="font-family:'Barlow Condensed',sans-serif;font-size:1.15rem;font-weight:800;color:var(--green-dark);margin-bottom:0.3rem;">
+                ${r.title || 'Beach Waste Report'}
+              </h5>
+              <p class="text-muted mb-3" style="font-size:0.8rem;">
+                <i class="bi bi-geo-alt me-1"></i>${r.lat.toFixed(4)}, ${r.lng.toFixed(4)}
+              </p>
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="badge bg-light text-dark border" style="font-size:0.72rem;font-weight:700;">
+                  <i class="bi bi-tag me-1"></i>${r.waste_type}
+                </span>
+                <small class="text-muted">${date}</small>
+              </div>
+            </div>
+          </div>
+        </div>`;
+    });
+  })
+  .catch(() => {
+    document.getElementById('reports-loading').innerHTML = '<p class="text-muted">Could not load reports.</p>';
+  });
+</script>
+{% endblock %}
