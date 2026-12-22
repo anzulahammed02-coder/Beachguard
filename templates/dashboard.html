@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% from "_macros.html" import mini_item %}
+{% block title %}My Dashboard — BeachGuard{% endblock %}
+{% block content %}
+<section class="page-band">
+  <div class="container d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div class="d-flex align-items-center gap-3">
+      <span class="avatar avatar-lg" style="background:var(--green-bright);">{{ current_user.initial }}</span>
+      <div>
+        <h1 style="font-size:2.2rem;">Hello, {{ current_user.name.split()[0] }} 👋</h1>
+        <p><span class="role-pill {{ current_user.role }}">{{ current_user.role }}</span>
+          {% if current_user.role == 'volunteer' %} · {{ current_user.level }}{% endif %}</p>
+      </div>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+      {% if current_user.is_admin %}<a href="{{ url_for('admin.index') }}" class="btn-bg-outline btn-bg"><i class="bi bi-shield-lock"></i> Admin panel</a>{% endif %}
+      <a href="{{ url_for('reports.new') }}" class="btn-bg"><i class="bi bi-plus-circle-fill"></i> New report</a>
+    </div>
+  </div>
+</section>
+
+<div class="container py-5">
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3"><div class="bg-card kpi"><div class="kpi-icon">📝</div><div><div class="kpi-num">{{ my_reports|length }}</div><div class="kpi-label">Reports filed</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="bg-card kpi"><div class="kpi-icon">✅</div><div><div class="kpi-num">{{ resolved }}</div><div class="kpi-label">Resolved</div></div></div></div>
+    {% if current_user.is_volunteer %}
+    <div class="col-6 col-lg-3"><div class="bg-card kpi"><div class="kpi-icon">🧹</div><div><div class="kpi-num">{{ done_tasks|length }}</div><div class="kpi-label">Cleanups done</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="bg-card kpi"><div class="kpi-icon">🏅</div><div><div class="kpi-num">{{ current_user.points }}</div><div class="kpi-label">Points</div></div></div></div>
+    {% endif %}
+  </div>
+
+  {% if current_user.role == 'volunteer' %}
+    {% set nxt = current_user.next_level %}
+    <div class="bg-card mb-4"><div class="card-b d-flex flex-wrap align-items-center gap-4">
+      <div><div class="m-label" style="font-size:.7rem;color:#999;font-weight:800;text-transform:uppercase;letter-spacing:1px;">Current level</div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:1.8rem;font-weight:800;color:var(--green-dark);">{{ current_user.level }}</div></div>
+      <div class="flex-grow-1" style="min-width:220px;">
+        {% if nxt %}
+          {% set pts = current_user.points %}{% set total = pts + nxt[1] %}
+          <div class="d-flex justify-content-between small fw-bold mb-1"><span>{{ pts }} pts</span><span>{{ nxt[1] }} pts to {{ nxt[0] }}</span></div>
+          <div class="progress"><div class="progress-bar" style="width:{{ (pts * 100 / total)|round|int }}%"></div></div>
+        {% else %}<div class="fw-bold text-success">🏆 You reached the top level — thank you!</div>{% endif %}
+      </div>
+    </div></div>
+  {% endif %}
+
+  <div class="row g-4">
+    {% if current_user.is_volunteer %}
+    <div class="col-lg-6">
+      <div class="bg-card h-100">
+        <div class="card-h"><span><i class="bi bi-list-task me-2"></i>My active tasks</span><span class="chip">{{ active_tasks|length }}</span></div>
+        {% for r in active_tasks %}{{ mini_item(r, 'claimed ' ~ (r.assigned_at|timeago)) }}
+        {% else %}<div class="empty-state"><i class="bi bi-emoji-smile"></i>No active tasks.<br>Claim one from the list →</div>{% endfor %}
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="bg-card h-100">
+        <div class="card-h"><span><i class="bi bi-broadcast me-2"></i>Available to claim</span><a href="{{ url_for('reports.listing', status='reported') }}" class="small fw-bold text-success text-decoration-none">See all</a></div>
+        {% for r in available %}{{ mini_item(r) }}
+        {% else %}<div class="empty-state"><i class="bi bi-stars"></i>Everything is claimed. Great work!</div>{% endfor %}
+      </div>
+    </div>
+    {% endif %}
+    <div class="col-lg-{{ '6' if current_user.is_volunteer else '12' }}">
+      <div class="bg-card h-100">
+        <div class="card-h"><span><i class="bi bi-flag-fill me-2"></i>My reports</span><span class="chip">{{ my_reports|length }}</span></div>
+        {% for r in my_reports[:8] %}{{ mini_item(r) }}
+        {% else %}<div class="empty-state"><i class="bi bi-inbox"></i>You haven't filed a report yet.<br><a href="{{ url_for('reports.new') }}" class="text-success fw-bold">Report your first one</a></div>{% endfor %}
+      </div>
+    </div>
+    {% if current_user.is_volunteer %}
+    <div class="col-lg-6">
+      <div class="bg-card h-100">
+        <div class="card-h"><span><i class="bi bi-trophy-fill me-2"></i>Completed cleanups</span><span class="chip">{{ done_tasks|length }}</span></div>
+        {% for r in done_tasks[:8] %}{{ mini_item(r, ('+' ~ r.points ~ ' pts')) }}
+        {% else %}<div class="empty-state"><i class="bi bi-trophy"></i>Your completed cleanups will appear here.</div>{% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

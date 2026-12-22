@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% from "_macros.html" import admin_tabs, status_badge, sev_badge, pager, csrf %}
+{% block title %}Manage Reports — BeachGuard Admin{% endblock %}
+{% block content %}
+<section class="page-band">
+  <div class="container">
+    <div class="crumbs"><a href="{{ url_for('main.index') }}">Home</a> / <a href="{{ url_for('admin.index') }}">Admin</a> / Reports</div>
+    <h1>Manage Reports</h1><p>{{ pagination.total }} report{{ '' if pagination.total == 1 else 's' }}</p>
+  </div>
+</section>
+<div class="container py-5">
+  {{ admin_tabs('reports') }}
+  <form method="get" class="bg-card filter-bar">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-4"><label class="form-label">Search</label><input class="form-control" name="q" value="{{ request.args.get('q', '') }}" placeholder="Title or description…"></div>
+      <div class="col-md-2 col-6"><label class="form-label">Status</label>
+        <select class="form-select" name="status"><option value="">All</option>{% for k, v in STATUS_LABELS.items() %}<option value="{{ k }}" {{ 'selected' if request.args.get('status') == k }}>{{ v }}</option>{% endfor %}</select></div>
+      <div class="col-md-2 col-6"><label class="form-label">Severity</label>
+        <select class="form-select" name="severity"><option value="">All</option>{% for s in ('high', 'medium', 'low') %}<option value="{{ s }}" {{ 'selected' if request.args.get('severity') == s }}>{{ s|capitalize }}</option>{% endfor %}</select></div>
+      <div class="col-md-2 col-6"><label class="form-label">Type</label>
+        <select class="form-select" name="type"><option value="">All</option>{% for k, v in waste_types.items() %}<option value="{{ k }}" {{ 'selected' if request.args.get('type') == k }}>{{ v }}</option>{% endfor %}</select></div>
+      <div class="col-md-2 col-6 d-flex gap-2">
+        <button class="btn-bg flex-grow-1" type="submit"><i class="bi bi-funnel-fill"></i> Filter</button>
+        <a class="btn-bg-outline btn-bg" href="{{ url_for('admin.export_csv', **args) }}" title="Export filtered results"><i class="bi bi-download"></i></a>
+      </div>
+    </div>
+  </form>
+
+  <div class="bg-card"><div class="table-responsive">
+    <table class="bg-table">
+      <thead><tr><th>#</th><th>Report</th><th>Status</th><th>Severity</th><th>Volunteer</th><th>Created</th><th class="text-end">Actions</th></tr></thead>
+      <tbody>
+      {% for r in pagination.items %}
+        <tr>
+          <td class="text-muted fw-bold">{{ r.id }}</td>
+          <td style="min-width:230px;"><a class="fw-bold text-decoration-none" style="color:var(--green-dark);" href="{{ url_for('reports.detail', report_id=r.id) }}">{{ r.display_title }}</a>
+            <div class="small text-muted">{{ r.waste_label }}{% if r.verified %} · <span class="text-success fw-bold"><i class="bi bi-patch-check-fill"></i> verified</span>{% endif %}</div></td>
+          <td>{{ status_badge(r.status) }}</td><td>{{ sev_badge(r.severity) }}</td>
+          <td>{{ r.volunteer.name if r.volunteer else '—' }}</td>
+          <td class="text-muted small">{{ r.created_at|datefmt }}</td>
+          <td class="text-end text-nowrap">
+            <a class="btn-bg-outline btn-bg btn-sm-bg" href="{{ url_for('reports.detail', report_id=r.id) }}">View</a>
+            {% if r.status == 'cleaned' and not r.verified %}
+            <form method="post" action="{{ url_for('admin.verify', report_id=r.id) }}" class="d-inline">{{ csrf() }}<button class="btn-bg btn-sm-bg" type="submit">Verify</button></form>{% endif %}
+            {% if r.status == 'cleaned' %}
+            <form method="post" action="{{ url_for('admin.reopen', report_id=r.id) }}" class="d-inline" onsubmit="return confirm('Reject proof and re-open?');">{{ csrf() }}<button class="btn-bg-outline btn-bg btn-sm-bg" type="submit">Re-open</button></form>{% endif %}
+            <form method="post" action="{{ url_for('reports.delete', report_id=r.id) }}" class="d-inline" onsubmit="return confirm('Delete permanently?');">{{ csrf() }}<button class="btn-bg-danger btn-bg btn-sm-bg" type="submit"><i class="bi bi-trash3"></i></button></form>
+          </td>
+        </tr>
+      {% else %}<tr><td colspan="7"><div class="empty-state"><i class="bi bi-inbox"></i>No reports found.</div></td></tr>{% endfor %}
+      </tbody>
+    </table></div></div>
+  {{ pager(pagination, 'admin.reports', args) }}
+</div>
+{% endblock %}

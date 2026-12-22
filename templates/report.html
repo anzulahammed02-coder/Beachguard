@@ -2,7 +2,11 @@
 {% block title %}Report Beach Waste — BeachGuard{% endblock %}
 
 {% block extra_head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.css">
 <style>
+#picker-map { height: 340px; border-radius: 12px; border: 1.5px solid #b5d6b2; z-index: 0; }
+.picker-hint { font-size: .8rem; color: #5c7a5c; font-weight: 700; }
 .report-page {
   padding: 60px 0 80px;
   background: linear-gradient(160deg, var(--green-pale) 0%, var(--sand) 60%);
@@ -14,7 +18,6 @@
   background: linear-gradient(110deg, var(--green-dark) 0%, var(--green-mid) 100%);
   color: #fff;
   padding: 50px 0 45px;
-  margin-top: -60px;
   position: relative;
   overflow: hidden;
 }
@@ -218,7 +221,7 @@
   <div class="container">
     <nav aria-label="breadcrumb">
       <ol class="breadcrumb mb-2">
-        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Home</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Home</a></li>
         <li class="breadcrumb-item active">Report Waste</li>
       </ol>
     </nav>
@@ -282,31 +285,24 @@
               </div>
 
               <div class="location-box mb-4">
-                <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-3">
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
                   <div>
-                    <div style="font-weight:800;font-size:.9rem;color:var(--green-dark);">Pick from Interactive Map</div>
-                    <div class="text-muted" style="font-size:.8rem;">Click the button to open the map and drop a pin</div>
+                    <div style="font-weight:800;font-size:.9rem;color:var(--green-dark);">Click the map to drop a pin</div>
+                    <div class="picker-hint">Search a place, or use your GPS for the exact spot.</div>
                   </div>
-                  <a href="/pick-location" target="_blank"
-                     class="btn rounded-pill fw-800 px-4"
-                     style="background:var(--green-bright);color:#fff;font-size:.85rem;">
-                    <i class="bi bi-geo-alt-fill me-1"></i>Open Map Picker
-                  </a>
+                  <button type="button" id="btn-gps" class="btn-bg btn-sm-bg"><i class="bi bi-crosshair2"></i> Use my location</button>
                 </div>
+                <div id="picker-map" class="mb-3"></div>
                 <div class="row g-2">
                   <div class="col-sm-6">
                     {{ form.latitude.label(class="form-label") }}
                     {{ form.latitude(class="form-control", id="latitude", placeholder="e.g. 19.0760") }}
-                    {% if form.latitude.errors %}
-                      <div class="text-danger mt-1" style="font-size:.78rem;">{{ form.latitude.errors[0] }}</div>
-                    {% endif %}
+                    {% for e in form.latitude.errors %}<div class="field-error">{{ e }}</div>{% endfor %}
                   </div>
                   <div class="col-sm-6">
                     {{ form.longitude.label(class="form-label") }}
                     {{ form.longitude(class="form-control", id="longitude", placeholder="e.g. 72.8777") }}
-                    {% if form.longitude.errors %}
-                      <div class="text-danger mt-1" style="font-size:.78rem;">{{ form.longitude.errors[0] }}</div>
-                    {% endif %}
+                    {% for e in form.longitude.errors %}<div class="field-error">{{ e }}</div>{% endfor %}
                   </div>
                 </div>
               </div>
@@ -326,6 +322,7 @@
                   <div class="text-muted mt-1" style="font-size:.78rem;">PNG, JPG, GIF — max 10MB</div>
                 </div>
                 {{ form.image(class="d-none", id="img-input", accept="image/*") }}
+                {% for e in form.image.errors %}<div class="field-error mt-2">{{ e }}</div>{% endfor %}
 
                 <div id="img-preview-wrap">
                   <img id="img-preview" src="" alt="Preview">
@@ -396,6 +393,42 @@
 {% endblock %}
 
 {% block extra_scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.js"></script>
+<script>
+/* Inline location picker */
+(function () {
+  const latEl = document.getElementById('latitude'), lngEl = document.getElementById('longitude');
+  const startLat = parseFloat(latEl.value), startLng = parseFloat(lngEl.value);
+  const hasStart = !isNaN(startLat) && !isNaN(startLng);
+  const map = L.map('picker-map').setView(hasStart ? [startLat, startLng] : [20.5937, 78.9629], hasStart ? 15 : 5);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
+  if (L.Control.geocoder) L.Control.geocoder({ defaultMarkGeocode: false, placeholder: 'Search a beach or place…' })
+    .on('markgeocode', e => { map.fitBounds(e.geocode.bbox); setPin(e.geocode.center); }).addTo(map);
+
+  let marker = null;
+  function setPin(latlng, fly) {
+    const ll = L.latLng(latlng);
+    if (marker) marker.setLatLng(ll); else {
+      marker = L.marker(ll, { draggable: true }).addTo(map);
+      marker.on('dragend', () => setPin(marker.getLatLng()));
+    }
+    latEl.value = ll.lat.toFixed(6); lngEl.value = ll.lng.toFixed(6);
+    if (fly) map.flyTo(ll, 16);
+  }
+  if (hasStart) setPin([startLat, startLng]);
+  map.on('click', e => setPin(e.latlng));
+  [latEl, lngEl].forEach(el => el.addEventListener('change', () => {
+    const la = parseFloat(latEl.value), lo = parseFloat(lngEl.value);
+    if (!isNaN(la) && !isNaN(lo)) setPin([la, lo], true);
+  }));
+  document.getElementById('btn-gps').addEventListener('click', () => {
+    if (!navigator.geolocation) return alert('Geolocation is not supported by this browser.');
+    navigator.geolocation.getCurrentPosition(p => setPin([p.coords.latitude, p.coords.longitude], true),
+      () => alert('Could not get your location — please click the map instead.'));
+  });
+})();
+</script>
 <script>
 /* Image preview */
 const input = document.getElementById('img-input');

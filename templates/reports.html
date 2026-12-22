@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% from "_macros.html" import report_card, pager %}
+{% block title %}Waste Reports — BeachGuard{% endblock %}
+{% block content %}
+<section class="page-band">
+  <div class="container d-flex flex-wrap align-items-end justify-content-between gap-3">
+    <div>
+      <div class="crumbs"><a href="{{ url_for('main.index') }}">Home</a> / Reports</div>
+      <h1>Waste Reports</h1>
+      <p>{{ pagination.total }} report{{ '' if pagination.total == 1 else 's' }} found — browse, filter and help clean up.</p>
+    </div>
+    <a href="{{ url_for('reports.new') }}" class="btn-bg"><i class="bi bi-plus-circle-fill"></i> Report Waste</a>
+  </div>
+</section>
+
+<div class="container py-5">
+  <form method="get" class="bg-card filter-bar">
+    <div class="row g-2 align-items-end">
+      <div class="col-lg-3 col-md-6">
+        <label class="form-label">Search</label>
+        <input class="form-control" name="q" value="{{ request.args.get('q', '') }}" placeholder="Title or description…">
+      </div>
+      <div class="col-lg-2 col-md-3 col-6">
+        <label class="form-label">Status</label>
+        <select class="form-select" name="status">
+          <option value="">All</option>
+          {% for k, v in STATUS_LABELS.items() %}<option value="{{ k }}" {{ 'selected' if request.args.get('status') == k }}>{{ v }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-lg-2 col-md-3 col-6">
+        <label class="form-label">Severity</label>
+        <select class="form-select" name="severity">
+          <option value="">All</option>
+          {% for s in ('high', 'medium', 'low') %}<option value="{{ s }}" {{ 'selected' if request.args.get('severity') == s }}>{{ s|capitalize }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-lg-2 col-md-4 col-6">
+        <label class="form-label">Waste type</label>
+        <select class="form-select" name="type">
+          <option value="">All</option>
+          {% for k, v in waste_types.items() %}<option value="{{ k }}" {{ 'selected' if request.args.get('type') == k }}>{{ v }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-lg-2 col-md-4 col-6">
+        <label class="form-label">Sort by</label>
+        <select class="form-select" name="sort">
+          <option value="new" {{ 'selected' if request.args.get('sort', 'new') == 'new' }}>Newest</option>
+          <option value="old" {{ 'selected' if request.args.get('sort') == 'old' }}>Oldest</option>
+          <option value="severity" {{ 'selected' if request.args.get('sort') == 'severity' }}>Most severe</option>
+        </select>
+      </div>
+      <div class="col-lg-1 col-md-4 d-flex gap-2">
+        <button class="btn-bg w-100" type="submit" title="Apply filters"><i class="bi bi-funnel-fill"></i></button>
+      </div>
+    </div>
+    {% if args %}<div class="mt-2"><a class="text-muted small fw-bold" href="{{ url_for('reports.listing') }}"><i class="bi bi-x-circle"></i> Clear filters</a></div>{% endif %}
+  </form>
+
+  {% if pagination.items %}
+    <div class="row g-4">{% for r in pagination.items %}{{ report_card(r) }}{% endfor %}</div>
+    {{ pager(pagination, 'reports.listing', args) }}
+  {% else %}
+    <div class="bg-card empty-state"><i class="bi bi-inbox"></i><h4>No reports match your filters</h4>
+      <p>Try clearing the filters or <a href="{{ url_for('reports.new') }}" class="text-success fw-bold">submit a new report</a>.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

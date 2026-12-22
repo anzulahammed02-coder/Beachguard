@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}Sign in — BeachGuard{% endblock %}
+{% block content %}
+<section class="auth-wrap">
+  <div class="container" style="max-width:980px;">
+    <div class="bg-card auth-card">
+      <div class="auth-side" style="background-image:url('{{ url_for('static', filename='images/hero_volunteers.png') }}');">
+        <div class="section-tag mb-3" style="color:#fff;background:rgba(255,255,255,.15);border-color:var(--green-bright);width:fit-content;">Welcome back</div>
+        <h2 style="font-size:2.3rem;font-weight:800;">Every cleanup<br>starts with you.</h2>
+        <p style="opacity:.85;font-size:.92rem;">Sign in to report waste, claim cleanups and track your impact on our coastlines.</p>
+      </div>
+      <div class="auth-form">
+        <h2 style="font-size:2.1rem;font-weight:800;color:var(--green-dark);">Sign in</h2>
+        <p class="text-muted mb-4" style="font-size:.9rem;">New here? <a href="{{ url_for('auth.register') }}" class="fw-bold text-success">Create a free account</a></p>
+        <form method="post" novalidate>
+          {{ form.hidden_tag() }}
+          <div class="mb-3">{{ field(form.email, 'you@example.com', autocomplete='email') }}</div>
+          <div class="mb-3">{{ field(form.password, '••••••••', autocomplete='current-password') }}</div>
+          <div class="form-check mb-4">
+            {{ form.remember(class="form-check-input") }}
+            <label class="form-check-label" for="remember" style="font-size:.88rem;">{{ form.remember.label.text }}</label>
+          </div>
+          <button class="btn-bg w-100 py-3" type="submit"><i class="bi bi-box-arrow-in-right"></i> Sign in</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

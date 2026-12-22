@@ -1,0 +1,9 @@
+stateDiagram-v2
+    [*] --> Pending: Citizen submits report
+    Pending --> Assigned: Volunteer claims
+    Assigned --> Pending: Volunteer releases
+    Assigned --> Cleaned: Volunteer uploads proof photo
+    Cleaned --> Verified: Admin verifies (+10 pts)
+    Cleaned --> Pending: Admin rejects proof (re-open)
+    Verified --> [*]
+    Pending --> [*]: Owner / admin deletes

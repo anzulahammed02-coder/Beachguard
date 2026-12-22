@@ -1,0 +1,82 @@
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro status_badge(s) -%}
+  {%- set m = {'reported': ('bs-reported', 'bi-hourglass-split', 'Pending'),
+               'assigned': ('bs-assigned', 'bi-person-check-fill', 'Assigned'),
+               'cleaned': ('bs-cleaned', 'bi-check-circle-fill', 'Cleaned')} -%}
+  {%- set x = m.get(s, m['reported']) -%}
+  <span class="badge-status {{ x[0] }}"><i class="bi {{ x[1] }}"></i>{{ x[2] }}</span>
+{%- endmacro %}
+
+{% macro sev_badge(s) -%}
+  <span class="badge-status bs-{{ s }}">{{ s|capitalize }}</span>
+{%- endmacro %}
+
+{% macro report_card(r) %}
+<div class="col-md-6 col-lg-4">
+  <article class="report-card position-relative">
+    {% if r.image_path %}
+      <img src="{{ r.image_url }}" class="report-card-img" loading="lazy" alt="Photo for {{ r.display_title }}">
+    {% else %}
+      <div class="report-card-img-placeholder">🗑️</div>
+    {% endif %}
+    <div class="report-card-body">
+      <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+        {{ status_badge(r.status) }}{{ sev_badge(r.severity) }}
+      </div>
+      <h5 class="rc-title"><a class="stretched-link" href="{{ url_for('reports.detail', report_id=r.id) }}">{{ r.display_title }}</a></h5>
+      <p class="rc-meta"><i class="bi bi-geo-alt me-1"></i>{{ '%.4f'|format(r.latitude) }}, {{ '%.4f'|format(r.longitude) }}
+        {% if r.verified %}<span class="ms-2 text-success fw-bold"><i class="bi bi-patch-check-fill"></i> Verified</span>{% endif %}</p>
+      <div class="d-flex justify-content-between align-items-center">
+        <span class="chip"><i class="bi bi-tag"></i>{{ r.waste_label }}</span>
+        <small class="text-muted">{{ r.created_at|timeago }}</small>
+      </div>
+    </div>
+  </article>
+</div>
+{% endmacro %}
+
+{% macro mini_item(r, extra='') %}
+<a class="mini-item" href="{{ url_for('reports.detail', report_id=r.id) }}">
+  {% if r.image_path %}<img class="mini-thumb" src="{{ r.image_url }}" alt="" loading="lazy">
+  {% else %}<div class="mini-thumb">🗑️</div>{% endif %}
+  <div class="flex-grow-1" style="min-width:0;">
+    <div class="mini-title">{{ r.display_title }}</div>
+    <div class="mini-sub">{{ r.waste_label }} · {{ r.created_at|timeago }}{% if extra %} · {{ extra }}{% endif %}</div>
+  </div>
+  <div class="d-flex flex-column align-items-end gap-1">{{ status_badge(r.status) }}{{ sev_badge(r.severity) }}</div>
+</a>
+{% endmacro %}
+
+{% macro pager(p, endpoint, args) %}
+{% if p.pages > 1 %}
+<nav aria-label="Pagination" class="mt-5">
+  <ul class="pagination justify-content-center flex-wrap">
+    <li class="page-item {{ '' if p.has_prev else 'disabled' }}">
+      <a class="page-link" href="{{ url_for(endpoint, page=p.prev_num, **args) if p.has_prev else '#' }}">‹ Prev</a></li>
+    {% for n in p.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+      {% if n %}
+        <li class="page-item {{ 'active' if n == p.page else '' }}"><a class="page-link" href="{{ url_for(endpoint, page=n, **args) }}">{{ n }}</a></li>
+      {% else %}<li class="page-item disabled"><span class="page-link">…</span></li>{% endif %}
+    {% endfor %}
+    <li class="page-item {{ '' if p.has_next else 'disabled' }}">
+      <a class="page-link" href="{{ url_for(endpoint, page=p.next_num, **args) if p.has_next else '#' }}">Next ›</a></li>
+  </ul>
+</nav>
+{% endif %}
+{% endmacro %}
+
+{% macro admin_tabs(active) %}
+<div class="admin-tabs">
+  <a href="{{ url_for('admin.index') }}" class="{{ 'active' if active == 'overview' }}"><i class="bi bi-bar-chart-line me-1"></i>Overview</a>
+  <a href="{{ url_for('admin.reports') }}" class="{{ 'active' if active == 'reports' }}"><i class="bi bi-list-check me-1"></i>Reports</a>
+  <a href="{{ url_for('admin.users') }}" class="{{ 'active' if active == 'users' }}"><i class="bi bi-people me-1"></i>Users</a>
+  <a href="{{ url_for('admin.export_csv') }}"><i class="bi bi-download me-1"></i>Export CSV</a>
+</div>
+{% endmacro %}
+
+{% macro field(f, placeholder='') %}
+  {{ f.label(class="form-label") }}
+  {{ f(class="form-control" + (" is-invalid" if f.errors else ""), placeholder=placeholder, **kwargs) }}
+  {% for e in f.errors %}<div class="field-error">{{ e }}</div>{% endfor %}
+{% endmacro %}

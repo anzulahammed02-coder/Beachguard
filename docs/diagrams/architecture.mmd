@@ -1,0 +1,30 @@
+flowchart TB
+    subgraph Client["🌐 Browser"]
+        UI["Jinja2 pages<br/>Bootstrap 5 · Leaflet · Chart.js"]
+    end
+
+    subgraph Flask["🐍 Flask application (create_app)"]
+        direction TB
+        BP["Blueprints<br/>main · auth · reports · admin · api"]
+        SVC["services.py<br/>stats · hotspots · alerts · leaderboard"]
+        UT["utils.py<br/>image validation · RBAC · geo helpers"]
+        FM["forms.py<br/>Flask-WTF + CSRF"]
+        MD["models.py<br/>SQLAlchemy ORM"]
+        BP --> FM
+        BP --> SVC
+        BP --> UT
+        SVC --> MD
+        BP --> MD
+    end
+
+    subgraph Storage["💾 Storage"]
+        DB[("SQLite / PostgreSQL")]
+        FS[/"static/uploads<br/>(before & after photos)"/]
+    end
+
+    OSM["🗺️ OpenStreetMap tiles"]
+
+    UI -- "HTTP / JSON" --> BP
+    MD --> DB
+    UT --> FS
+    UI -. "map tiles" .-> OSM

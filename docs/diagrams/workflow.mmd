@@ -1,0 +1,24 @@
+sequenceDiagram
+    autonumber
+    actor C as Citizen
+    actor V as Volunteer
+    actor A as Admin
+    participant App as BeachGuard (Flask)
+    participant DB as Database
+
+    C->>App: Submit report (photo, GPS pin, severity)
+    App->>DB: Save report + timeline event
+    App-->>V: Shows on live map, alerts & hotspots
+    V->>App: Claim cleanup
+    App->>DB: Atomic compare-and-set (Pending → Assigned)
+    Note over V,App: A second volunteer is told it is already claimed
+    V->>App: Upload "after" proof photo
+    App->>DB: Status → Cleaned, points awarded
+    A->>App: Review before / after photos
+    alt Proof is good
+        A->>App: Verify
+        App->>DB: Verified + bonus points
+    else Proof rejected
+        A->>App: Re-open with reason
+        App->>DB: Back to Pending
+    end

@@ -11,6 +11,9 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.css">
   <script src="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.js"></script>
 
@@ -241,6 +244,7 @@
       <div class="topbar-title">Live Waste Map</div>
     </div>
     <div class="d-flex align-items-center gap-2 flex-wrap">
+      <button class="tb-btn" id="btn-hot" onclick="toggleHot()"><i class="bi bi-fire"></i> Hotspots</button>
       <button class="tb-btn" id="btn-sat" onclick="toggleSat()">
         <i class="bi bi-globe2"></i> Satellite
       </button>
@@ -250,6 +254,7 @@
       <a href="/report" class="tb-btn tb-btn-report">
         <i class="bi bi-plus-circle-fill"></i> Report Waste
       </a>
+      <a href="/alerts" class="tb-btn d-none d-md-inline-flex"><i class="bi bi-exclamation-triangle-fill"></i> Alerts</a>
       <a href="/" class="tb-btn d-none d-md-inline-flex">
         <i class="bi bi-house-fill"></i> Home
       </a>
@@ -299,7 +304,23 @@
 const GREEN_DARK = '#1a4d2e', GREEN_BRIGHT = '#4caf50';
 
 /* Map */
-var map = L.map('map').setView([20.5937, 78.9629], 6);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+var map = L.map('map', { maxZoom: 19 }).setView([20.5937, 78.9629], 6);
+var cluster = L.markerClusterGroup({ maxClusterRadius: 45, disableClusteringAtZoom: 15 }).addTo(map);
+var hotLayer = L.layerGroup();
+var hotOn = false;
+function toggleHot() {
+  hotOn = !hotOn;
+  document.getElementById('btn-hot').classList.toggle('active', hotOn);
+  if (hotOn) hotLayer.addTo(map); else map.removeLayer(hotLayer);
+}
+fetch('/api/hotspots').then(r => r.json()).then(list => list.forEach(h =>
+  L.circle([h.lat, h.lng], { radius: h.radius_m, color: '#e53935', weight: 2, fillColor: '#e53935', fillOpacity: .15 })
+   .bindTooltip(`🔥 Hotspot · ${h.count} open reports`).addTo(hotLayer))).catch(() => {});
+(function () {                       // deep-link support: /map?lat=..&lng=..&z=..
+  const q = new URLSearchParams(location.search), la = parseFloat(q.get('lat')), lo = parseFloat(q.get('lng'));
+  if (!isNaN(la) && !isNaN(lo)) map.setView([la, lo], parseInt(q.get('z')) || 14);
+})();
 var normalTile = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution:'© OpenStreetMap' });
 var satTile = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { attribution:'© Esri' });
 normalTile.addTo(map);
@@ -352,7 +373,7 @@ fetch('/api/reports')
   .catch(()=>{ document.getElementById('reports-list').innerHTML='<p class="text-muted text-center py-4" style="font-size:.83rem">Could not load reports.</p>'; });
 
 function render() {
-  Object.values(allMarkers).forEach(m=>map.removeLayer(m));
+  cluster.clearLayers();
   allMarkers={};
   const filtered = allData.filter(r=>{
     if(currentFilter==='all') return true;
@@ -369,12 +390,12 @@ function render() {
     const date=new Date(r.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
     return `<div class="report-item" id="item-${r.id}" onclick="focusReport(${r.id})">
       <div class="d-flex justify-content-between align-items-start mb-1 gap-1">
-        <div class="report-item-title">${r.title||'Beach Waste Report'}</div>
+        <div class="report-item-title">${esc(r.title)}</div>
         ${statusBadge(r.status)}
       </div>
       <div class="report-item-meta">
         ${sevBadge(r.severity)}
-        <span><i class="bi bi-tag"></i> ${r.waste_type}</span>
+        <span><i class="bi bi-tag"></i> ${esc(r.waste_label)}</span>
         <span class="ms-auto">${date}</span>
       </div>
     </div>`;
@@ -389,15 +410,15 @@ function render() {
     marker.bindPopup(`
       ${imgHTML}
       <div class="popup-body">
-        <div class="popup-title">${r.title||'Beach Waste Report'}</div>
+        <div class="popup-title">${esc(r.title)}</div>
         <div class="d-flex gap-1 mb-2">${statusBadge(r.status)} ${sevBadge(r.severity)}</div>
         <div class="popup-meta">
-          <i class="bi bi-tag text-success me-1"></i><b>Type:</b> ${r.waste_type}<br>
+          <i class="bi bi-tag text-success me-1"></i><b>Type:</b> ${esc(r.waste_label)}<br>
           <i class="bi bi-geo-alt text-success me-1"></i><b>Coords:</b> ${r.lat.toFixed(5)}, ${r.lng.toFixed(5)}<br>
-          <i class="bi bi-calendar text-success me-1"></i><b>Date:</b> ${date}
+          <i class="bi bi-calendar text-success me-1"></i><b>Date:</b> ${date}<br><a href="${esc(r.url)}" style="font-weight:800;color:#2d7a4f;text-decoration:none;">View full report →</a>
         </div>
       </div>`,{maxWidth:280});
-    marker.addTo(map);
+    cluster.addLayer(marker);
     allMarkers[r.id]=marker;
   });
 }

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Volunteers — BeachGuard{% endblock %}
+{% block content %}
+<section class="page-band">
+  <div class="container">
+    <div class="crumbs"><a href="{{ url_for('main.index') }}">Home</a> / Volunteers</div>
+    <h1>Volunteer Leaderboard</h1>
+    <p>{{ stats.volunteers }} volunteers · {{ stats.cleaned }} cleanups completed so far</p>
+  </div>
+</section>
+
+<div class="container py-5">
+  {% set medals = ['🥇', '🥈', '🥉'] %}
+  <div class="row g-4 mb-5 justify-content-center align-items-end">
+    {% for row in rows[:3] %}
+    <div class="col-md-4 {{ 'order-md-2' if loop.first else ('order-md-1' if loop.index == 2 else 'order-md-3') }}">
+      <div class="bg-card podium-card {{ 'first' if loop.first }}">
+        <div class="podium-medal">{{ medals[loop.index0] }}</div>
+        <span class="avatar avatar-lg my-2" style="background:var(--green-dark);">{{ row.user.initial }}</span>
+        <h4 style="font-weight:800;color:var(--green-dark);margin:.3rem 0 0;">{{ row.user.name }}</h4>
+        <div class="role-pill volunteer mb-2">{{ row.level }}</div>
+        <div class="kpi-num">{{ row.points }}</div><div class="kpi-label">points · {{ row.cleanups }} cleanups</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="bg-card">
+        <div class="card-h"><span><i class="bi bi-list-ol me-2"></i>All volunteers</span></div>
+        <div class="table-responsive">
+        <table class="bg-table">
+          <thead><tr><th>#</th><th>Volunteer</th><th>Level</th><th class="text-end">Cleanups</th><th class="text-end">Points</th></tr></thead>
+          <tbody>
+          {% for row in rows %}
+            <tr><td class="fw-bold">{{ loop.index }}</td>
+              <td><span class="avatar me-2">{{ row.user.initial }}</span><strong>{{ row.user.name }}</strong></td>
+              <td><span class="role-pill volunteer">{{ row.level }}</span></td>
+              <td class="text-end">{{ row.cleanups }}</td><td class="text-end fw-bold">{{ row.points }}</td></tr>
+          {% else %}<tr><td colspan="5"><div class="empty-state"><i class="bi bi-people"></i>No volunteers yet — be the first!</div></td></tr>{% endfor %}
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="bg-card mb-4">
+        <div class="card-h"><span><i class="bi bi-stars me-2"></i>How points work</span></div>
+        <div class="card-b small">
+          <div class="d-flex justify-content-between mb-2"><span>Low severity cleanup</span><strong>10 pts</strong></div>
+          <div class="d-flex justify-content-between mb-2"><span>Medium severity cleanup</span><strong>20 pts</strong></div>
+          <div class="d-flex justify-content-between mb-2"><span>High severity cleanup</span><strong>30 pts</strong></div>
+          <div class="d-flex justify-content-between mb-3"><span>Admin-verified proof</span><strong class="text-success">+10 pts</strong></div>
+          <hr>
+          <div class="text-muted">Levels: Rookie → Beach Buddy (30) → Shore Guardian (100) → Ocean Hero (250)</div>
+        </div>
+      </div>
+      {% if not current_user.is_authenticated %}
+      <div class="bg-card"><div class="card-b text-center">
+        <div style="font-size:2.5rem;">🧹</div><h5 style="font-weight:800;color:var(--green-dark);">Ready to make a difference?</h5>
+        <a href="{{ url_for('auth.register') }}" class="btn-bg mt-2">Join as a volunteer</a></div></div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

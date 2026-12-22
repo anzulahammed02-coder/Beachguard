@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% from "_macros.html" import mini_item %}
+{% block title %}Pollution Alerts — BeachGuard{% endblock %}
+{% block content %}
+<section class="page-band alert-band-red">
+  <div class="container">
+    <div class="crumbs"><a href="{{ url_for('main.index') }}" style="color:#ffcdd2;">Home</a> / Alerts</div>
+    <h1><i class="bi bi-exclamation-triangle-fill me-2"></i>Pollution Alerts</h1>
+    <p>{{ alerts|length }} high-severity report{{ '' if alerts|length == 1 else 's' }} still waiting for cleanup · {{ hotspots|length }} hotspot{{ '' if hotspots|length == 1 else 's' }} detected</p>
+  </div>
+</section>
+
+<div class="container py-5">
+  <div class="bg-card mb-4">
+    <div class="card-b d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div><div class="fw-bold" style="color:var(--green-dark);font-size:1.1rem;"><i class="bi bi-crosshair2 me-2"></i>Check alerts near me</div>
+        <div class="text-muted small">Uses your device location (never stored) to find polluted areas within 10 km.</div></div>
+      <button id="btn-near" class="btn-bg" type="button"><i class="bi bi-geo-alt-fill"></i> Check near me</button>
+    </div>
+    <div id="near-result" class="px-3 pb-3" style="display:none;"></div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <h4 class="mb-3" style="font-size:1.5rem;font-weight:800;color:var(--green-dark);">🔥 Pollution hotspots</h4>
+      <div class="row g-3">
+        {% for h in hotspots %}
+        <div class="col-12"><div class="hotspot-card d-flex align-items-center gap-3">
+          <div class="text-center" style="min-width:70px;"><div class="hotspot-count">{{ h.count }}</div><div class="kpi-label">open reports</div></div>
+          <div class="flex-grow-1">
+            <div class="fw-bold" style="color:var(--green-dark);">Around “{{ h.latest }}”</div>
+            <div class="small text-muted">{{ h.high }} high severity · within {{ h.radius_m / 1000 }} km</div>
+            <a class="small fw-bold text-danger text-decoration-none" href="{{ url_for('main.map_view') }}?lat={{ h.lat }}&lng={{ h.lng }}&z=15">View on map →</a>
+          </div></div></div>
+        {% else %}<div class="col-12"><div class="bg-card empty-state"><i class="bi bi-shield-check"></i>No hotspots right now.</div></div>{% endfor %}
+      </div>
+    </div>
+    <div class="col-lg-7">
+      <h4 class="mb-3" style="font-size:1.5rem;font-weight:800;color:var(--green-dark);">🚨 Active high-severity alerts</h4>
+      <div class="bg-card alert-card">
+        {% for r in alerts %}{{ mini_item(r) }}
+        {% else %}<div class="empty-state"><i class="bi bi-emoji-sunglasses"></i>All clear — no high-severity reports are open.</div>{% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const btn = document.getElementById('btn-near'), box = document.getElementById('near-result');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+btn.addEventListener('click', () => {
+  if (!navigator.geolocation) { box.style.display = 'block'; box.innerHTML = '<div class="alert alert-warning mb-0">Geolocation is not supported by your browser.</div>'; return; }
+  btn.disabled = true; btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Locating…';
+  navigator.geolocation.getCurrentPosition(async pos => {
+    const r = await fetch(`/api/alerts?lat=${pos.coords.latitude}&lng=${pos.coords.longitude}&radius=10`);
+    const d = await r.json();
+    box.style.display = 'block';
+    box.innerHTML = (d.reports.length || d.hotspots.length)
+      ? `<div class="alert alert-danger mb-2"><strong>${d.reports.length}</strong> alert(s) and <strong>${d.hotspots.length}</strong> hotspot(s) within ${d.radius_km} km:</div>` +
+        d.reports.map(x => `<a class="d-block py-2 border-bottom text-decoration-none" href="${esc(x.url)}"><strong>${esc(x.title)}</strong> <span class="text-muted small">· ${x.distance_km} km · ${esc(x.severity)}</span></a>`).join('')
+      : '<div class="alert alert-success mb-0">✅ No active alerts within 10 km of you.</div>';
+    btn.disabled = false; btn.innerHTML = '<i class="bi bi-geo-alt-fill"></i> Check again';
+  }, () => {
+    box.style.display = 'block'; box.innerHTML = '<div class="alert alert-warning mb-0">Location permission was denied.</div>';
+    btn.disabled = false; btn.innerHTML = '<i class="bi bi-geo-alt-fill"></i> Check near me';
+  });
+});
+</script>
+{% endblock %}

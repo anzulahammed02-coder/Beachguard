@@ -1,0 +1,42 @@
+erDiagram
+    USERS ||--o{ REPORTS : "reports (user_id)"
+    USERS ||--o{ REPORTS : "cleans (assigned_to)"
+    REPORTS ||--o{ REPORT_EVENTS : "timeline"
+    USERS ||--o{ REPORT_EVENTS : "performs"
+
+    USERS {
+        int id PK
+        string name
+        string email UK
+        string password_hash
+        string role "citizen | volunteer | admin"
+        datetime created_at
+    }
+    REPORTS {
+        int id PK
+        string title
+        text description
+        string waste_type
+        string severity "low | medium | high"
+        float latitude
+        float longitude
+        string image_path
+        string status "reported | assigned | cleaned"
+        string proof_path
+        string proof_note
+        bool verified
+        int user_id FK
+        int assigned_to FK
+        datetime created_at
+        datetime assigned_at
+        datetime cleaned_at
+        datetime verified_at
+    }
+    REPORT_EVENTS {
+        int id PK
+        int report_id FK
+        int user_id FK
+        string action
+        string note
+        datetime created_at
+    }
